@@ -15,6 +15,8 @@ export function daysLeft(deadline: string | null): number | null {
 export function statusOf(o: Opportunity): Status {
   if (o.category === "News") return "news";
   const d = daysLeft(o.deadline);
+  // Job board posts without a closing date are dropped after 45 days, so old jobs do not linger.
+  if (d === null && ["Remotive", "Jobicy", "Himalayas"].includes(o.sourceName) && Date.now() - Date.parse(o.publishedAt) > 45 * 86_400_000) return "closed";
   if (d === null) return "rolling";
   if (d < 0) return "closed";
   if (d <= 14) return "closing-soon";

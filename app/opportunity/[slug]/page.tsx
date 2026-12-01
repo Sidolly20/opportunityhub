@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import NewsletterBar from "@/components/NewsletterBar";
+import ListingTools from "@/components/ListingTools";
+import { isSponsored } from "@/lib/sponsored";
 import SponsorSlot from "@/components/SponsorSlot";
 import OpportunityCard from "@/components/OpportunityCard";
 import { getAll, getBySlug } from "@/lib/store";
@@ -43,6 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: o.publishedAt,
       modifiedTime: o.checkedAt ?? o.createdAt,
       section: o.category,
+      images: ["/opengraph-image"],
     },
     twitter: { card: "summary_large_image", title: o.title, description: desc },
   };
@@ -68,7 +71,9 @@ export default async function OpportunityPage({ params }: Props) {
     "Save a copy of what you sent, and never pay anyone to be considered.",
   ];
   const steps = o.applySteps && o.applySteps.length > 0 ? o.applySteps : genericSteps;
-  const applyUrl = o.officialUrl ?? o.sourceUrl;
+  // Job board listings must send people to the board's own link and name it.
+  const board = ["Remotive", "Jobicy", "Himalayas"].includes(o.sourceName) ? o.sourceName : null;
+  const applyUrl = board ? o.sourceUrl : o.officialUrl ?? o.sourceUrl;
 
   return (
     <>
@@ -97,6 +102,7 @@ export default async function OpportunityPage({ params }: Props) {
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 ring-1 ring-inset ring-emerald-600/20">{o.category}</span>
                 {status === "closed" && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">Closed</span>}
+                {isSponsored(o) && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">Sponsored</span>}
                 {status === "closing-soon" && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 ring-1 ring-inset ring-amber-600/30">Closing soon</span>}
               </div>
               <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-4xl">{o.title}</h1>
@@ -111,6 +117,7 @@ export default async function OpportunityPage({ params }: Props) {
               <p className="mt-3 text-xs text-slate-500">
                 Published {formatDate(o.publishedAt)} · {o.checkedAt ? `Checked against the official page on ${formatDate(o.checkedAt)}` : `Added ${formatDate(o.createdAt)}`}
               </p>
+              {status !== "closed" && <ListingTools slug={o.slug} title={o.title} url={abs(`/opportunity/${o.slug}`)} deadline={o.deadline} />}
             </header>
 
             <section className="mt-10" aria-labelledby="why">
@@ -178,13 +185,16 @@ export default async function OpportunityPage({ params }: Props) {
               <a
                 href={applyUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={isSponsored(o) ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+                data-track="apply_click"
+                data-item={o.title}
+                data-source={o.sourceName}
                 className="mt-8 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 font-bold text-white shadow hover:bg-emerald-700"
               >
-                Go to the official source ↗
+                {board ? `View and apply on ${board} ↗` : "Go to the official source ↗"}
               </a>
               <p className="mt-3 text-xs text-slate-500">
-                Source: {o.sourceName}. We summarise in our own words and link to the original. Always confirm details on the official page.
+                {board ? `Job listing from ${board}.` : `Source: ${o.sourceName}. We summarise in our own words and link to the original.`} Always confirm details before you apply.
               </p>
             </section>
             {o.faqs && o.faqs.length > 0 && (
@@ -206,6 +216,7 @@ export default async function OpportunityPage({ params }: Props) {
           <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="Sidebar">
             <SponsorSlot />
 
+            {AFFILIATES.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Recommended · affiliate</p>
               <ul className="mt-3 space-y-3">
@@ -220,12 +231,15 @@ export default async function OpportunityPage({ params }: Props) {
               </ul>
               <p className="mt-3 text-[11px] text-slate-400">We may earn a commission if you buy through these links. It never changes what we list.</p>
             </div>
+            )}
 
-            <div className="hero-bg rounded-2xl p-5 text-white">
-              <p className="font-bold">Get the weekly list</p>
-              <p className="mb-3 mt-1 text-sm text-slate-300">New opportunities, one short email.</p>
-              <NewsletterBar compact />
-            </div>
+            {(SITE.newsletterAction || SITE.whatsapp) && (
+              <div className="hero-bg rounded-2xl p-5 text-white">
+                <p className="font-bold">{SITE.newsletterAction ? "Get the weekly list" : "Get updates on WhatsApp"}</p>
+                <p className="mb-3 mt-1 text-sm text-slate-300">New opportunities, straight to you.</p>
+                <NewsletterBar compact />
+              </div>
+            )}
           </aside>
         </div>
 

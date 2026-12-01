@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { CATEGORY_INFO } from "@/lib/categories";
+import { SHOWN_CATEGORIES } from "@/lib/categories";
 import { GUIDES } from "@/lib/guides";
 
 export default function Footer() {
@@ -14,7 +14,7 @@ export default function Footer() {
         <div>
           <p className="text-sm font-semibold text-white">Browse</p>
           <ul className="mt-3 space-y-2 text-sm">
-            {CATEGORY_INFO.map((c) => (
+            {SHOWN_CATEGORIES.map((c) => (
               <li key={c.slug}>
                 <Link href={`/category/${c.slug}`} className="hover:text-white">{c.h1}</Link>
               </li>
@@ -34,8 +34,10 @@ export default function Footer() {
         <div>
           <p className="text-sm font-semibold text-white">Company</p>
           <ul className="mt-3 space-y-2 text-sm">
+            <li><Link href="/closing-soon" className="hover:text-white">Closing soon</Link></li>
+            <li><Link href="/saved" className="hover:text-white">Saved opportunities</Link></li>
             <li><Link href="/about" className="hover:text-white">About &amp; editorial policy</Link></li>
-            <li><Link href="/sponsor" className="hover:text-white">Sponsor or submit</Link></li>
+            <li><Link href="/sponsor" className="hover:text-white">Advertise or submit</Link></li>
             <li><Link href="/privacy" className="hover:text-white">Privacy policy</Link></li>
           </ul>
         </div>

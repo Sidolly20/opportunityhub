@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Analytics from "@/components/Analytics";
 import BottomNav from "@/components/BottomNav";
 import JsonLd from "@/components/JsonLd";
 import { SITE } from "@/lib/site";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name} | ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
   openGraph: {
     type: "website",
     siteName: SITE.name,
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
         </div>
         <BottomNav />
+        <Analytics />
         <JsonLd data={siteLd()} />
       </body>
     </html>

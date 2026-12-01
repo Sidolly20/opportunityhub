@@ -4,7 +4,8 @@ import DirectoryFilter from "@/components/DirectoryFilter";
 import NewsletterBar from "@/components/NewsletterBar";
 import { SITE } from "@/lib/site";
 import { getActive } from "@/lib/data";
-import { CATEGORY_INFO } from "@/lib/categories";
+import { SHOWN_CATEGORIES } from "@/lib/categories";
+import { readyCollections } from "@/lib/collections";
 import { GUIDES } from "@/lib/guides";
 import { daysLeft, formatDate } from "@/lib/dates";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "Are these remote jobs really open to people in Nigeria and Africa?",
-    a: "We read the location line of every post and only list roles that say they accept applicants from Africa or from anywhere. Even so, always confirm on the official page before you apply, because employers change their rules.",
+    a: "Our system looks at the location stated for each role, and the listing shows it. Job boards and employers can be wrong or change their rules, so always confirm on the source page before you apply.",
   },
   {
     q: "Do I have to pay to apply for any of these opportunities?",
@@ -27,7 +28,7 @@ const FAQ = [
   },
   {
     q: "How often is the list updated?",
-    a: "Every morning. Closed opportunities drop off the main list so you do not waste time on dead links.",
+    a: "The list is refreshed every morning. Opportunities past their closing date drop off the main list.",
   },
   {
     q: "Is the summary written by a person?",
@@ -60,11 +61,11 @@ export default async function Home() {
           </p>
           <h1 className="mt-5 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight md:text-6xl">
             Remote tech jobs, fellowships and scholarships for Africans.
-            <span className="text-emerald-400"> Checked. Sourced. Updated daily.</span>
+            <span className="text-emerald-400"> Sourced. Explained. Updated daily.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-300">
-            Stop scrolling through old posts and scams. Every listing here links to the official page, shows the real
-            deadline, and tells you who can apply in plain words.
+            Stop scrolling through old posts and scams. Every listing here links to its source, shows the deadline
+            when one is stated, and tells you who can apply in plain words.
           </p>
           <div className="mt-8 max-w-3xl">
             <NewsletterBar />
@@ -72,7 +73,7 @@ export default async function Home() {
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-sm">
             <div><dt className="text-slate-400">Open now</dt><dd className="text-2xl font-bold">{items.length}</dd></div>
             <div><dt className="text-slate-400">Closing in 14 days</dt><dd className="text-2xl font-bold">{closingSoon}</dd></div>
-            <div><dt className="text-slate-400">Categories</dt><dd className="text-2xl font-bold">{CATEGORY_INFO.length}</dd></div>
+            <div><dt className="text-slate-400">Categories</dt><dd className="text-2xl font-bold">{SHOWN_CATEGORIES.length}</dd></div>
           </dl>
         </div>
       </section>
@@ -85,6 +86,15 @@ export default async function Home() {
             <p className="mt-1 text-slate-600">Filter by category, location or deadline. No page reloads.</p>
           </div>
         </div>
+        <nav aria-label="Shortcuts" className="mb-5 flex flex-wrap gap-2 text-sm font-semibold">
+          {[
+            { href: "/closing-soon", label: "⏳ Closing soon" },
+            { href: "/saved", label: "☆ Saved" },
+            ...readyCollections(items).map((c) => ({ href: `/collections/${c.slug}`, label: c.h1 })),
+          ].map((l) => (
+            <Link key={l.href} href={l.href} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-slate-700 hover:border-emerald-300">{l.label}</Link>
+          ))}
+        </nav>
         <DirectoryFilter items={list} />
       </section>
 
@@ -92,7 +102,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-4 py-6" aria-labelledby="cat-h">
         <h2 id="cat-h" className="text-2xl font-extrabold text-ink">Browse by what you need</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORY_INFO.map((c) => (
+          {SHOWN_CATEGORIES.map((c) => (
             <Link key={c.slug} href={`/category/${c.slug}`} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-emerald-300 hover:shadow-md">
               <p className="font-bold text-ink">{c.h1}</p>
               <p className="mt-2 line-clamp-3 text-sm text-slate-600">{c.description}</p>
@@ -134,7 +144,7 @@ export default async function Home() {
       {/* GUIDES */}
       <section className="mx-auto max-w-6xl px-4 pb-6" aria-labelledby="g-h">
         <h2 id="g-h" className="text-2xl font-extrabold text-ink">Guides from the editorial desk</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
+        <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {GUIDES.map((g) => (
             <Link key={g.slug} href={`/guides/${g.slug}`} className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-emerald-300 hover:shadow-md">
               <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">{g.readMins} min read</p>
@@ -150,9 +160,9 @@ export default async function Home() {
         <div className="rounded-2xl bg-ink p-8 text-slate-300 md:p-10">
           <h2 id="trust-h" className="text-2xl font-extrabold text-white">How we keep this trustworthy</h2>
           <ul className="mt-4 grid gap-3 text-sm md:grid-cols-3">
-            <li><strong className="text-white">Source first.</strong> Every listing links to the original page. We never copy the original text.</li>
+            <li><strong className="text-white">Source first.</strong> Every listing names its source and links to it. We summarise instead of copying the original text.</li>
             <li><strong className="text-white">Plain words.</strong> We rewrite in clear language and state what is not known.</li>
-            <li><strong className="text-white">No fees.</strong> We never list anything that asks you to pay to apply.</li>
+            <li><strong className="text-white">No fees.</strong> We filter against pay-to-apply offers. If you spot one, tell us and never pay.</li>
           </ul>
           <Link href="/about" className="mt-5 inline-block text-sm font-semibold text-emerald-400 underline">Read our editorial policy</Link>
         </div>

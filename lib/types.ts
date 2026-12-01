@@ -45,4 +45,5 @@ export interface Opportunity extends Omit<AiItem, "isRelevant"> {
   publishedAt: string; // ISO
   createdAt: string; // ISO
   checkedAt?: string; // ISO, last time the official page was read
+  sponsoredUntil?: string; // YYYY-MM-DD, set by hand for paid featured listings
 }

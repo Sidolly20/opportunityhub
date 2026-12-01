@@ -58,7 +58,7 @@ const REJECT_WORDS = [
   "easy money",
 ];
 
-function looksLikeScam(text: string) {
+export function looksLikeScam(text: string) {
   const t = text.toLowerCase();
   return REJECT_WORDS.some((w) => t.includes(w));
 }

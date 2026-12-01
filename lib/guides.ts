@@ -21,6 +21,277 @@ export interface Guide {
  */
 export const GUIDES: Guide[] = [
   {
+    "slug": "fully-funded-scholarships-for-nigerians",
+    "title": "Fully Funded Scholarships for Nigerians: How to Apply",
+    "description": "What “fully funded” really covers, where Nigerians can look, which documents to prepare early and how to plan around deadlines.",
+    "updated": "2026-11-30",
+    "readMins": 4,
+    "category": "scholarships",
+    "sections": [
+      {
+        "id": "meaning",
+        "heading": "What “fully funded” should mean",
+        "body": [
+          "The phrase is used loosely. Before you get excited, open the official page and list what is paid for and what is left to you."
+        ],
+        "bullets": [
+          "Tuition and compulsory school fees.",
+          "A living allowance, and for how long.",
+          "Flights, visa and health cover.",
+          "Anything you must pay first and claim back."
+        ]
+      },
+      {
+        "id": "where",
+        "heading": "Where to look",
+        "body": [
+          "Start with government-backed awards, university funding pages and foundations that publish their own rules. Chevening, Commonwealth Scholarships and DAAD awards are well-known names to check. Each has its own eligibility and timetable, so read the current round on the official site."
+        ]
+      },
+      {
+        "id": "documents",
+        "heading": "Prepare these early",
+        "body": [
+          "Documents delay more applications than essays do. Gather what applies to you before a deadline is close."
+        ],
+        "bullets": [
+          "A valid international passport.",
+          "Transcripts and degree certificates.",
+          "Referees who have agreed to write for you.",
+          "A CV and a draft personal statement.",
+          "Test results, if the programme asks for them."
+        ]
+      },
+      {
+        "id": "timing",
+        "heading": "Plan backwards from the deadline",
+        "body": [
+          "Many awards close months before study begins. Write the closing date down, then set earlier dates for referees, essays and uploads. Check whether you need a university offer first."
+        ]
+      },
+      {
+        "id": "safety",
+        "heading": "Protect yourself",
+        "body": [
+          "Never pay an agent for a “guaranteed” scholarship. Nobody outside the selection panel can promise you one."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "scholarship-personal-statement",
+    "title": "How to Write a Scholarship Personal Statement",
+    "description": "A simple structure for a scholarship personal statement, with questions to answer, mistakes to cut and a final checklist.",
+    "updated": "2026-11-30",
+    "readMins": 4,
+    "category": "scholarships",
+    "sections": [
+      {
+        "id": "question",
+        "heading": "Answer the question asked",
+        "body": [
+          "Copy the prompt to the top of your page. Underline every thing it asks for. A beautiful essay that misses one part is still incomplete."
+        ]
+      },
+      {
+        "id": "structure",
+        "heading": "A structure that works",
+        "body": [
+          "You do not need a dramatic opening. A clear one is better."
+        ],
+        "bullets": [
+          "A real moment or problem that shaped your interest.",
+          "What you did about it, with evidence.",
+          "What you still need to learn.",
+          "Why this course and this award fit that gap.",
+          "What you plan to do afterwards."
+        ]
+      },
+      {
+        "id": "evidence",
+        "heading": "Show, with details",
+        "body": [
+          "“I am a hardworking leader” proves nothing. “I organised Saturday maths classes for my neighbourhood for a year” gives the reader something to believe. Use only things that are true and that you can explain in an interview."
+        ]
+      },
+      {
+        "id": "mistakes",
+        "heading": "Cut these",
+        "body": [
+          "Read your draft aloud and remove what any applicant could have written."
+        ],
+        "bullets": [
+          "Long quotes from famous people.",
+          "The same statement sent to every programme.",
+          "Praise for the university copied from its website.",
+          "Claims you cannot support."
+        ]
+      },
+      {
+        "id": "final",
+        "heading": "Before you send it",
+        "body": [
+          "Check the word limit, ask someone you trust to read it, and write it in your own voice. Some programmes restrict AI-written applications, so read their rules."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "remote-jobs-with-no-experience-africa",
+    "title": "Remote Jobs With No Experience: Where to Begin in Africa",
+    "description": "A realistic starting plan for beginners in Nigeria and across Africa: build proof, pick a role, apply well and avoid pay-to-start traps.",
+    "updated": "2026-11-30",
+    "readMins": 4,
+    "category": "remote-jobs",
+    "sections": [
+      {
+        "id": "truth",
+        "heading": "The honest starting point",
+        "body": [
+          "Entry-level remote work is competitive because people from many countries apply. “No experience” rarely means “no proof”. Your task is to show you can do one thing well."
+        ]
+      },
+      {
+        "id": "pick",
+        "heading": "Pick one direction",
+        "body": [
+          "Choose a role you can practise from where you are, then learn its basic tools."
+        ],
+        "bullets": [
+          "Web development: build small working sites.",
+          "Data: clean a public dataset and explain what you found.",
+          "Design: redesign one screen and say why.",
+          "Customer support: write clear sample replies to hard questions.",
+          "Writing: publish a few useful pieces."
+        ]
+      },
+      {
+        "id": "proof",
+        "heading": "Build proof",
+        "body": [
+          "Three finished pieces beat ten unfinished ones. Put them where a stranger can open them on a phone, and describe your own part honestly."
+        ]
+      },
+      {
+        "id": "apply",
+        "heading": "Apply with care",
+        "body": [
+          "Check the location rule first. Then send a short note that names the role, links to your closest work and answers any question in the post."
+        ]
+      },
+      {
+        "id": "traps",
+        "heading": "Walk away from these",
+        "body": [
+          "A real employer does not charge you to start."
+        ],
+        "bullets": [
+          "Registration, training or “activation” fees.",
+          "Requests for your bank login or one-time codes.",
+          "Large pay for vague tasks.",
+          "Jobs offered without any conversation or test."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "get-paid-from-abroad-nigeria",
+    "title": "How to Get Paid for Remote Work From Nigeria",
+    "description": "Questions to ask before you start remote work, how to compare payment options, and the records to keep.",
+    "updated": "2026-11-30",
+    "readMins": 3,
+    "category": "remote-jobs",
+    "sections": [
+      {
+        "id": "ask",
+        "heading": "Agree these before you start",
+        "body": [
+          "Settle payment in writing before the first day of work."
+        ],
+        "bullets": [
+          "The amount and the currency.",
+          "The pay date.",
+          "The payment method.",
+          "Who covers transfer and conversion fees.",
+          "Whether you are an employee or a contractor."
+        ]
+      },
+      {
+        "id": "compare",
+        "heading": "Compare payment options",
+        "body": [
+          "Common routes include a domiciliary account, an international transfer service or a platform your client already uses. Availability, fees and rules change, so check the provider’s own current terms and whether it is properly licensed.",
+          "Compare what actually reaches you: the transfer fee plus the exchange rate."
+        ]
+      },
+      {
+        "id": "records",
+        "heading": "Keep records",
+        "body": [
+          "Save contracts, invoices and payment receipts. They help with disputes, visa applications and tax. Ask a tax professional what applies to your situation."
+        ]
+      },
+      {
+        "id": "safety",
+        "heading": "Stay safe",
+        "body": [
+          "Be wary of anyone who wants you to receive money and forward it elsewhere. That can make you part of a fraud. Never share your PIN, password or one-time code."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "tech-internships-nigeria-students",
+    "title": "Tech Internships in Nigeria: A Student’s Guide",
+    "description": "How students can find a tech internship in Nigeria, what to put on a first CV, and how to check an offer before accepting.",
+    "updated": "2026-11-30",
+    "readMins": 3,
+    "category": "internships",
+    "sections": [
+      {
+        "id": "when",
+        "heading": "Start before you need it",
+        "body": [
+          "If your course has a required industrial training period, such as SIWES, find out your school’s dates and paperwork early and begin contacting organisations well ahead."
+        ]
+      },
+      {
+        "id": "where",
+        "heading": "Where to look",
+        "body": [
+          "Use more than one route."
+        ],
+        "bullets": [
+          "Careers pages of companies you would like to join.",
+          "Your department, lecturers and alumni.",
+          "Local tech communities and hubs.",
+          "Directories that link to the original listing."
+        ]
+      },
+      {
+        "id": "cv",
+        "heading": "A first CV that helps",
+        "body": [
+          "Keep it to one page. Lead with skills you can show, then projects, then education. Link to your work."
+        ]
+      },
+      {
+        "id": "message",
+        "heading": "A short message to send",
+        "body": [
+          "Say who you are, what you can already do, the months you are available and one reason you chose that organisation. Attach your CV and follow up once."
+        ]
+      },
+      {
+        "id": "check",
+        "heading": "Check the offer",
+        "body": [
+          "Ask about duties, supervision, hours, location, pay or allowance and the end date. Do not pay for a placement."
+        ]
+      }
+    ]
+  },
+  {
     slug: "find-remote-tech-jobs-africa",
     title: "How to Find Real Remote Tech Jobs as an African Developer",
     description:

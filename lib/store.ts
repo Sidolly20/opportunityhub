@@ -26,13 +26,20 @@ function supabase() {
 export async function getAll(): Promise<Opportunity[]> {
   const sb = supabase();
   if (sb) {
-    const { data, error } = await sb
-      .from("opportunities")
-      .select("data")
-      .order("published_at", { ascending: false })
-      .limit(1000);
-    if (error) throw new Error(`Supabase read failed: ${error.message}`);
-    return (data ?? []).map((r) => r.data as Opportunity);
+    // Supabase returns at most 1,000 rows per request, so read in pages.
+    const all: Opportunity[] = [];
+    for (let from = 0; from < 5000; from += 1000) {
+      const { data, error } = await sb
+        .from("opportunities")
+        .select("data")
+        .order("published_at", { ascending: false })
+        .order("id")
+        .range(from, from + 999);
+      if (error) throw new Error(`Supabase read failed: ${error.message}`);
+      all.push(...(data ?? []).map((r) => r.data as Opportunity));
+      if ((data ?? []).length < 1000) break;
+    }
+    return all;
   }
   try {
     const raw = await fs.readFile(LOCAL_FILE, "utf8");

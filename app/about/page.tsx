@@ -41,7 +41,12 @@ export default function About() {
         </p>
         <h2 className="pt-4 text-2xl font-bold text-ink">Corrections</h2>
         <p>
-          Found a mistake or a scam? Write to <a className="font-semibold text-emerald-700 underline" href={`mailto:${SITE.sponsorEmail}`}>{SITE.sponsorEmail}</a>.
+          Found a mistake or a scam?{" "}
+          {SITE.sponsorEmail ? (
+            <>Write to <a className="font-semibold text-emerald-700 underline" href={`mailto:${SITE.sponsorEmail}`}>{SITE.sponsorEmail}</a>.</>
+          ) : (
+            "Contact details are coming soon."
+          )}{" "}
           We fix real errors quickly.
         </p>
       </div>

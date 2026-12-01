@@ -87,7 +87,7 @@ export default function DirectoryFilter({
 
         {!lockedCategory && (
           <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Categories">
-            {["All", ...CATEGORIES].map((c) => (
+            {["All", ...CATEGORIES.filter((c) => c !== "News" || items.some((i) => i.category === "News"))].map((c) => (
               <button key={c} type="button" onClick={() => setCategory(c)} className={chip(category === c)}>
                 {c}
               </button>

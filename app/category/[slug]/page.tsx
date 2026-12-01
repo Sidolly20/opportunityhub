@@ -22,11 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = categoryBySlug(slug);
   if (!c) return { title: "Not found", robots: { index: false } };
+  const emptyNews = c.name === "News" && !(await getActive()).some((o) => o.category === "News");
   return {
+    ...(emptyNews ? { robots: { index: false, follow: true } } : {}),
     title: c.title,
     description: c.description,
     alternates: { canonical: `/category/${c.slug}` },
-    openGraph: { type: "website", title: c.title, description: c.description, url: abs(`/category/${c.slug}`), siteName: SITE.name },
+    openGraph: { type: "website", images: ["/opengraph-image"], title: c.title, description: c.description, url: abs(`/category/${c.slug}`), siteName: SITE.name },
   };
 }
 

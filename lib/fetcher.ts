@@ -7,6 +7,7 @@ import { AiItemSchema, CATEGORIES, type Opportunity } from "./types";
 import { statusOf } from "./dates";
 import { getAll, saveMany } from "./store";
 import { fetchRemotiveJobs } from "./sources/remotive";
+import { fetchFeedJobs } from "./sources/feeds";
 import { SEED_PAGES } from "./seeds";
 
 /* ------------------------------------------------------------------ */
@@ -415,7 +416,8 @@ async function buildOpportunity(
   raw: RawItem,
   prior: Opportunity | undefined,
   errors: string[],
-  stats: Stats
+  stats: Stats,
+  why: string[] = [] // plain-language reason when nothing is built (used by "Add a listing")
 ): Promise<Opportunity | null> {
   let official: Page | null = null;
 
@@ -430,6 +432,7 @@ async function buildOpportunity(
     const article = await fetchPage(articleUrl);
     if (!article) {
       stats.unreadable++;
+      why.push("The page could not be opened. The website may block automated reading, or the link is wrong.");
       return null;
     }
     if (raw.sourceName === "Remotive" || raw.sourceName === "Official") {
@@ -446,23 +449,40 @@ async function buildOpportunity(
 
   if (!official || official.text.length < MIN_PAGE_CHARS) {
     stats.noOfficial++;
+    why.push("The page has too little readable text. It may be a PDF-style or app-style page. Try the page that describes the programme.");
     return null;
   }
 
   const ai = await askJson(aiClient, buildWritePrompt(raw, official), AiItemSchema, errors);
-  if (!ai || !ai.isRelevant) return null;
-  if (ai.category === "News" && !ALLOW_NEWS) return null;
+  if (!ai) {
+    why.push(`The AI writer did not return a usable answer. ${errors[0] ?? "Try again in a few minutes."}`);
+    return null;
+  }
+  if (!ai.isRelevant) {
+    why.push("The page does not look like an opportunity that is open now or comes back regularly.");
+    return null;
+  }
+  if (ai.category === "News" && !ALLOW_NEWS) {
+    why.push("The page reads like a news story, not an opportunity.");
+    return null;
+  }
 
   // The robot editor: not good enough, not published.
   const good =
     (ai.quality ?? 0) >= MIN_QUALITY && !!ai.whoItsFor && !!ai.theCatch && ai.eligibility.length > 0;
   if (!good) {
     stats.lowQuality++;
+    why.push(
+      `The page does not give applicants enough detail (score ${ai.quality ?? 0} of 10, ${MIN_QUALITY} needed${ai.eligibility.length ? "" : ", and it does not say who can apply"}). Try a more detailed page about it.`
+    );
     return null;
   }
 
   const deadline = isIsoDate(ai.deadline) ? ai.deadline : null;
-  if (!prior && deadline && Date.parse(deadline) < Date.now() - 86_400_000) return null;
+  if (!prior && deadline && Date.parse(deadline) < Date.now() - 86_400_000) {
+    why.push(`The closing date on the page (${deadline}) has passed.`);
+    return null;
+  }
 
   const id = prior?.id ?? makeId(raw.title, raw.sourceName);
   const { isRelevant, ...rest } = ai;
@@ -480,6 +500,7 @@ async function buildOpportunity(
     publishedAt: prior?.publishedAt ?? raw.publishedAt,
     createdAt: prior?.createdAt ?? now,
     checkedAt: now,
+    ...(prior?.sponsoredUntil ? { sponsoredUntil: prior.sponsoredUntil } : {}),
   };
 }
 
@@ -489,6 +510,7 @@ async function buildOpportunity(
 
 function needsCheck(o: Opportunity) {
   if (statusOf(o) === "closed") return false;
+  if (o.sourceName === "Jobicy" || o.sourceName === "Himalayas") return false; // listing-only feeds (see sources/feeds.ts)
   if (!o.checkedAt) return true;
   return Date.now() - Date.parse(o.checkedAt) > RECHECK_AFTER_DAYS * 86_400_000;
 }
@@ -566,6 +588,13 @@ export async function runFetcher() {
     errors.push(`job source: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300));
   }
 
+  // D) two more job feeds that allow reuse
+  try {
+    jobs = [...jobs, ...(await fetchFeedJobs([...existing, ...created, ...jobs]))];
+  } catch (err) {
+    errors.push(`job feeds: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300));
+  }
+
   const toSave = [...created, ...refreshed, ...jobs];
   if (toSave.length > 0) {
     await saveMany(toSave);
@@ -590,5 +619,70 @@ export async function runFetcher() {
     model: GEMINI_MODEL,
     errors,
     warning,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. ADD ONE LISTING FROM A LINK (the "Add a listing" button)         */
+/* ------------------------------------------------------------------ */
+
+const SOCIAL_HOSTS = /(^|\.)(facebook\.com|fb\.me|instagram\.com|twitter\.com|x\.com|linkedin\.com|youtube\.com|youtu\.be|whatsapp\.com|wa\.me|t\.me|tiktok\.com|news\.google\.com)$/i;
+
+const sameAddress = (u: string) => u.trim().replace(/#.*$/, "").replace(/\/+$/, "").replace(/^http:/i, "https:").toLowerCase();
+
+export interface AddResult {
+  link: string;
+  ok: boolean;
+  message: string;
+  slug?: string;
+}
+
+/**
+ * The owner gives the address of an OFFICIAL page. It passes the same quality rules as the daily run.
+ * If that page is already listed, the listing is re-read and updated.
+ */
+export async function addByLink(link: string): Promise<AddResult> {
+  const fail = (message: string): AddResult => ({ link, ok: false, message });
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return fail("This is not a full web address. Copy it from the browser, starting with https://");
+  }
+  if (!/^https?:$/.test(url.protocol)) return fail("The address must start with https://");
+  if (SOCIAL_HOSTS.test(url.hostname)) return fail("Social media and Google News links are not accepted. Paste the organisation's own page.");
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return fail("GEMINI_API_KEY is missing.");
+
+  const existing = await getAll();
+  const find = (address: string) =>
+    existing.find((o) => [o.officialUrl, o.sourceUrl].some((u) => u && sameAddress(u) === sameAddress(address)));
+  const prior = find(link);
+  if (prior && ["Remotive", "Jobicy", "Himalayas"].includes(prior.sourceName))
+    return { link, ok: false, message: "This job board post is already listed.", slug: prior.slug };
+
+  const why: string[] = [];
+  const errors: string[] = [];
+  fetchProblems.length = 0;
+  const raw: RawItem = { title: link, link, sourceName: "Official", snippet: "", publishedAt: new Date().toISOString() };
+  const stats: Stats = { unresolved: 0, unreadable: 0, noOfficial: 0, lowQuality: 0 };
+  const built = await buildOpportunity(new GoogleGenAI({ apiKey }), raw, prior, errors, stats, why);
+  if (!built) {
+    const detail = fetchProblems.length ? ` (${fetchProblems.join("; ")})` : "";
+    return fail(`${why[0] ?? "The page could not be turned into a listing."}${detail}`);
+  }
+
+  // The address may redirect to a page that is already listed under another link.
+  const twin = !prior && built.officialUrl ? find(built.officialUrl) : undefined;
+  if (twin) return { link, ok: false, message: "This opportunity is already listed.", slug: twin.slug };
+
+  await saveMany([built]);
+  const closes = built.deadline ? `closes ${built.deadline}` : "no closing date found";
+  return {
+    link,
+    ok: true,
+    slug: built.slug,
+    message: `${prior ? "Updated" : "Added"}: ${built.title} (${built.category}, ${closes})`,
   };
 }

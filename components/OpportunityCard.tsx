@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Opportunity } from "@/lib/types";
+import { isSponsored } from "@/lib/sponsored";
 import { countdownText, formatDate, statusOf, type Status } from "@/lib/dates";
 
 const BADGE: Record<Status, { label: string; cls: string }> = {
@@ -64,6 +65,7 @@ export default function OpportunityCard({ o }: { o: Opportunity }) {
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            {isSponsored(o) && <span className="mr-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Sponsored</span>}
             {o.category}
           </span>
           <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${b.cls}`}>

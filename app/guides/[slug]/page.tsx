@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: abs(`/guides/${g.slug}`),
       siteName: SITE.name,
       modifiedTime: g.updated,
+      images: ["/opengraph-image"],
     },
     twitter: { card: "summary_large_image", title: g.title, description: g.description },
   };

@@ -18,10 +18,10 @@ export const CATEGORY_INFO: CategoryInfo[] = [
     h1: "Remote Jobs for Africans",
     title: "Remote Tech Jobs for Africans (Updated Daily)",
     description:
-      "Fresh remote tech jobs open to people in Nigeria and across Africa. Each listing is checked and links straight to the employer’s own page.",
+      "Remote tech jobs open to people in Nigeria and across Africa. Each listing shows where the role is open and links to its source.",
     intro: [
       "Remote work is the closest thing many of us have to a level playing field. A company in Berlin or Toronto can hire you without caring which city you log in from, as long as you can do the work and be reliable on a call.",
-      "The catch is that a lot of “remote” posts are not open to Africa at all, or they hide a fee, or they are simply old. We read each one, note where the role is actually open, and send you to the official page so you never have to trust us blindly.",
+      "The catch is that a lot of “remote” posts are not open to Africa at all, or they hide a fee, or they are simply old. We show where each role says it is open and link to the source, so you never have to trust us blindly.",
     ],
   },
   {
@@ -99,6 +99,9 @@ export const CATEGORY_INFO: CategoryInfo[] = [
     ],
   },
 ];
+
+/** Categories shown in menus. News is left out while news publishing is switched off. */
+export const SHOWN_CATEGORIES = CATEGORY_INFO.filter((c) => c.name !== "News");
 
 export const categoryBySlug = (slug: string) => CATEGORY_INFO.find((c) => c.slug === slug);
 export const categorySlug = (name: Category) =>
